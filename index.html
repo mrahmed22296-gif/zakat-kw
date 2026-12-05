@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حاسبة زكاة الشركات في الكويت | الزكاة الشرعية وقانون 46/2006</title>
-<meta name="description" content="حاسبة زكاة الشركات مجانية: الوعاء الزكوي بطريقة صافي الموجودات الزكوية (2.5%) ونسبة 1% من صافي الربح وفق قانون الزكاة الكويتي رقم 46 لسنة 2006.">
+<title>حاسبة الزكاة للأفراد والشركات في الكويت | الزكاة الشرعية وقانون 46/2006</title>
+<meta name="description" content="حاسبة زكاة مجانية للأفراد (نقد، ذهب، فضة، أسهم) وللشركات: الوعاء الزكوي بطريقة صافي الموجودات الزكوية (2.5%) ونسبة 1% من صافي الربح وفق قانون الزكاة الكويتي رقم 46 لسنة 2006.">
 <meta name="theme-color" content="#0ea5e9">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -48,14 +48,15 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 </head>
 <body>
 <header>
-<h1>حاسبة زكاة الشركات</h1>
-<p>الزكاة الشرعية على الوعاء الزكوي، ونسبة 1% من صافي الربح وفق القانون الكويتي</p>
+<h1>حاسبة الزكاة</h1>
+<p>للأفراد وللشركات: الزكاة الشرعية، ونسبة 1% من صافي الربح وفق القانون الكويتي</p>
 </header>
 <main>
 <div class="card">
 <div class="tabs">
-<button class="tab on" id="t1" type="button" onclick="mode(1)">الزكاة الشرعية (2.5%)</button>
-<button class="tab" id="t2" type="button" onclick="mode(2)">قانون الكويت 46/2006 (1%)</button>
+<button class="tab on" id="t1" type="button" onclick="mode(1)">شركات: شرعية (2.5%)</button>
+<button class="tab" id="t2" type="button" onclick="mode(2)">شركات: قانون 46/2006 (1%)</button>
+<button class="tab" id="t3" type="button" onclick="mode(3)">للأفراد</button>
 </div>
 </div>
 
@@ -108,6 +109,42 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 <div class="btns"><button class="act" type="button" onclick="calc2()">احسب الحصة</button><button class="act x" type="button" onclick="resetAll()">مسح</button></div>
 </form>
 
+<form id="f3" class="card" style="display:none" onsubmit="return false">
+<h2>زكاة الأفراد</h2>
+<p class="hint">أدخل ما تملكه اليوم مما مرّ عليه سنة هجرية كاملة. المبالغ بالدينار الكويتي والأوزان بالجرام.</p>
+<div class="sub">النقد والادخار</div>
+<div class="grid">
+<div><label for="p_cash">النقد والحسابات البنكية والادخار</label><input id="p_cash" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_rec">ديون لك على الناس (مرجوة السداد)</label><input id="p_rec" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_trade">بضائع تجارة (بسعر البيع اليوم)</label><input id="p_trade" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_inv">أسهم وصناديق للمتاجرة (بالسعر السوقي)</label><input id="p_inv" type="number" inputmode="decimal" min="0" step="any"><p class="hint">الأسهم المحتفظ بها للاستثمار طويل الأجل: أدخل أرباحها المقبوضة فقط في الخانة التالية.</p></div>
+<div><label for="p_div">أرباح أسهم أو إيجارات مدخرة</label><input id="p_div" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_oth">أموال زكوية أخرى</label><input id="p_oth" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<div class="sub">الذهب والفضة</div>
+<div class="grid">
+<div><label for="p_g24">ذهب عيار 24 (جرام)</label><input id="p_g24" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_g21">ذهب عيار 21 (جرام)</label><input id="p_g21" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_g18">ذهب عيار 18 (جرام)</label><input id="p_g18" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_s">فضة (جرام)</label><input id="p_s" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_j">ذهب للزينة الشخصية (جرام عيار 21)</label><input id="p_j" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_js">فضة للزينة الشخصية (جرام)</label><input id="p_js" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_gp">سعر جرام الذهب عيار 24 (د.ك)</label><input id="p_gp" type="number" inputmode="decimal" min="0" step="any"><p class="hint">أدخل سعر اليوم.</p></div>
+<div><label for="p_sp">سعر جرام الفضة (د.ك)</label><input id="p_sp" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<label for="p_jw">الذهب والفضة المستعملان للزينة الشخصية (الخانتان أعلاه)</label>
+<select id="p_jw"><option value="n">لا أحسبهما (رأي الجمهور: المالكية والشافعية والحنابلة)</option><option value="y">أحسبهما (رأي الحنفية)</option></select>
+<p class="hint">الذهب والفضة المدخران للبيع أو الادخار تجب فيهما الزكاة دائما. أما الزينة الشخصية فتُحسب فقط إن اخترت رأي الحنفية.</p>
+<div class="sub">الديون والنصاب</div>
+<div class="grid">
+<div><label for="p_debt">ديون عليك مستحقة السداد خلال السنة (أقساط، بطاقات، فواتير)</label><input id="p_debt" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="p_basis">النصاب يُحسب على</label><select id="p_basis"><option value="g">الذهب (85 جرام)</option><option value="s">الفضة (595 جراما)</option></select></div>
+</div>
+<p class="hint">نصاب الذهب هو الأشهر. نصاب الفضة أقل، ويأخذ به من يحتاط لحق الفقراء.</p>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="p_hawl" type="checkbox" checked style="width:auto"> مرّ على هذه الأموال سنة هجرية كاملة</label>
+<div class="btns"><button class="act" type="button" onclick="calc3()">احسب زكاتي</button><button class="act x" type="button" onclick="resetAll()">مسح</button></div>
+</form>
+
 <div id="res" class="card res" aria-live="polite">
 <h2>النتيجة</h2>
 <div id="rows"></div>
@@ -142,7 +179,7 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 var M=1,last='';
 function v(id){var x=parseFloat(document.getElementById(id).value);return isNaN(x)?0:Math.max(x,0)}
 function f(n){return n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' د.ك'}
-function mode(m){M=m;document.getElementById('t1').className='tab'+(m==1?' on':'');document.getElementById('t2').className='tab'+(m==2?' on':'');document.getElementById('f1').style.display=m==1?'':'none';document.getElementById('upl').style.display=m==1?'':'none';document.getElementById('f2').style.display=m==2?'':'none';document.getElementById('res').style.display='none'}
+function mode(m){M=m;document.getElementById('t1').className='tab'+(m==1?' on':'');document.getElementById('t2').className='tab'+(m==2?' on':'');document.getElementById('t3').className='tab'+(m==3?' on':'');document.getElementById('f3').style.display=m==3?'':'none';document.getElementById('f1').style.display=m==1?'':'none';document.getElementById('upl').style.display=m==1?'':'none';document.getElementById('f2').style.display=m==2?'':'none';document.getElementById('res').style.display='none'}
 var QUIET=false;function show(rows,due,msg,cls,text){
   var h='';rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'});
   document.getElementById('rows').innerHTML=h;
@@ -283,6 +320,24 @@ function apply(){
   Object.keys(sum).forEach(function(k){document.getElementById(k).value=sum[k]?sum[k]:''});
   document.getElementById('usum').innerHTML='تم تعبئة الحقول بالأسفل من الملف وحُسبت الزكاة. التصنيف التلقائي تقديري، راجع البنود. الأصول الثابتة والمدفوعات المقدمة وحقوق الملكية لا تدخل في الوعاء.';
   calc1(true);
+}
+
+function calc3(){
+  var gp=v('p_gp'),sp=v('p_sp'),jw=document.getElementById('p_jw').value=='y';
+  var gpure=v('p_g24')+v('p_g21')*21/24+v('p_g18')*18/24+(jw?v('p_j')*21/24:0), gval=gpure*gp, sval=(v('p_s')+(jw?v('p_js'):0))*sp;
+  var metals=gval+sval, cashish=v('p_cash')+v('p_rec')+v('p_trade')+v('p_inv')+v('p_div')+v('p_oth');
+  var debt=v('p_debt'), total=cashish+metals-debt;
+  var basis=document.getElementById('p_basis').value, nisab=basis=='g'?85*gp:595*sp, nb=basis=='g'?'الذهب 85 جرام':'الفضة 595 جراما';
+  var rows=[['النقد والأموال الزكوية',f(cashish)],['الذهب (مكافئ عيار 24: '+gpure.toFixed(2)+' جم)',f(gval)],['الفضة',f(sval)],['الديون المخصومة','- '+f(debt)],['صافي الأموال الزكوية',f(total)]];
+  if(nisab>0)rows.push(['النصاب ('+nb+')',f(nisab)]);
+  rows.push(['النسبة','2.5%']);
+  var txt='زكاة الأفراد: صافي الأموال '+f(total);
+  if(cashish+metals<=0){show(rows,0,'أدخل ما تملكه أولا.','warn','');return}
+  if(!document.getElementById('p_hawl').checked){show(rows,0,'لا زكاة قبل مرور سنة هجرية كاملة على المال.','warn',txt);return}
+  if(total<=0){show(rows,0,'صافي الأموال صفر أو سالب بعد خصم الديون، فلا زكاة.','warn',txt);return}
+  if(nisab<=0){show(rows,total*0.025,'لم تُدخل سعر '+(basis=='g'?'الذهب':'الفضة')+'، فلم يُتحقق من النصاب. أدخل السعر للتأكد.','warn',txt);return}
+  if(total<nisab){show(rows,0,'صافي أموالك لم يبلغ النصاب، فلا زكاة واجبة.','warn',txt);return}
+  show(rows,total*0.025,'بلغ المال النصاب. الزكاة = صافي الأموال × 2.5%.','ok',txt);
 }
 </script>
 </body>
