@@ -59,6 +59,18 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 </div>
 </div>
 
+<div class="card" id="upl">
+<h2>📄 ارفع المركز المالي واحسب مباشرة</h2>
+<p class="hint">ارفع قائمة المركز المالي (الميزانية) بصيغة Excel أو CSV أو PDF أو صورة. تُقرأ داخل جهازك فقط ولا تُرسل لأي خادم. تُصنَّف البنود تلقائيا وتُحسب الزكاة، وتقدر تصحح أي تصنيف قبل الاعتماد.</p>
+<input id="file" type="file" accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp" style="padding:14px;border-style:dashed">
+<div id="ustat" class="hint" style="margin-top:8px"></div>
+<div id="utbl" style="display:none">
+<div class="sub">البنود المقروءة (صحّح التصنيف إن لزم)</div>
+<div id="ulist"></div>
+<div class="note" id="usum"></div>
+</div>
+</div>
+
 <form id="f1" class="card" onsubmit="return false">
 <h2>الزكاة الشرعية على الشركة</h2>
 <p class="hint">طريقة صافي الموجودات الزكوية: الأصول الزكوية ناقص الالتزامات قصيرة الأجل. أدخل أرقام الميزانية بالدينار الكويتي.</p>
@@ -130,16 +142,16 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 var M=1,last='';
 function v(id){var x=parseFloat(document.getElementById(id).value);return isNaN(x)?0:Math.max(x,0)}
 function f(n){return n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' د.ك'}
-function mode(m){M=m;document.getElementById('t1').className='tab'+(m==1?' on':'');document.getElementById('t2').className='tab'+(m==2?' on':'');document.getElementById('f1').style.display=m==1?'':'none';document.getElementById('f2').style.display=m==2?'':'none';document.getElementById('res').style.display='none'}
-function show(rows,due,msg,cls,text){
+function mode(m){M=m;document.getElementById('t1').className='tab'+(m==1?' on':'');document.getElementById('t2').className='tab'+(m==2?' on':'');document.getElementById('f1').style.display=m==1?'':'none';document.getElementById('upl').style.display=m==1?'':'none';document.getElementById('f2').style.display=m==2?'':'none';document.getElementById('res').style.display='none'}
+var QUIET=false;function show(rows,due,msg,cls,text){
   var h='';rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'});
   document.getElementById('rows').innerHTML=h;
   document.getElementById('due').textContent=f(due);
   document.getElementById('msg').innerHTML='<div class="note '+cls+'">'+msg+'</div>';
   last=text+'\nالمبلغ المستحق: '+f(due);
-  var r=document.getElementById('res');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
+  var r=document.getElementById('res');r.style.display='block';if(!QUIET)r.scrollIntoView({behavior:'smooth'});
 }
-function calc1(){
+function calc1(quiet){QUIET=quiet===true;
   var A=v('cash')+v('rec')+v('inv')+v('tinv')+v('oth');
   var L=v('pay')+v('loan')+v('eos')+v('dedo');
   var base=A-L, g=v('gold'), nisab=g*85, rate=document.getElementById('yr').value=='s'?0.025*365/354:0.025;
@@ -160,6 +172,118 @@ function calc2(){
 }
 function resetAll(){document.querySelectorAll('input').forEach(function(i){i.value=''});document.getElementById('res').style.display='none'}
 function share(){if(last)window.open('https://wa.me/?text='+encodeURIComponent(last+'\n'+location.href.split('#')[0]),'_blank')}
+
+/* ===== رفع المركز المالي ===== */
+var CATS=[['skip','غير محسوب في الوعاء'],['cash','نقد وأرصدة بنكية'],['rec','ذمم مدينة'],['inv','مخزون'],['tinv','استثمارات متاجرة'],['oth','أصل زكوي آخر'],['pay','دائنون ومصروفات مستحقة'],['loan','قروض قصيرة الأجل'],['eos','مخصص نهاية الخدمة'],['dedo','التزام حالّ آخر']];
+var items=[];
+function ad(t){return String(t).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/٬/g,',').replace(/٫/g,'.')}
+function pnum(t){
+  t=ad(t).trim(); if(!t)return null;
+  var neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t);
+  var c=t.replace(/[^0-9.,]/g,''); if(!/[0-9]/.test(c))return null;
+  if(/^[\s\S]*[A-Za-z\u0600-\u06FF]{2,}/.test(t.replace(/(KD|KWD|د\.ك)/ig,'')))return null;
+  c=c.replace(/,/g,''); var n=parseFloat(c); if(isNaN(n))return null; return neg?-n:n;
+}
+function rev(s){return s.split('').reverse().join('')}
+function norm(s){return ad(s).normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase()}
+var TOTAL=/(اجمالي|مجموع|المجموع|الاجمالي|total|sub-?total|صافي حقوق|حقوق الملكيه|حقوق الملكية|رأس المال|راس المال|احتياطي|ارباح مرحله|الارباح المرحله|retained|equity|capital|reserve)/;
+var RULES=[
+ // [category, regex]  أولوية الترتيب مهمة
+ ['skip',/(غير متداول|طويل الاجل|طويله الاجل|non-?current|long-?term|عقارات|ممتلكات|معدات|الات|آلات|اثاث|سيارات|اصول ثابته|الاصول الثابته|شهره|غير ملموس|fixed asset|property|plant|equipment|intangible|goodwill|right-?of-?use|حق استخدام|استثمار في شركات زميله|شركة زميله|associate|مصروفات مدفوعه مقدما|مدفوعه مقدما|prepaid|اصول ضريبيه مؤجله|deferred tax)/],
+ ['eos',/(نهايه الخدمه|نهاية الخدمة|مكافاه ترك|end of service|employees.? end|indemnity)/],
+ ['loan',/(قروض|قرض|تمويل|مرابحه|تورق|سحب على المكشوف|مكشوف|loan|borrowing|murabaha|overdraft|financing)/],
+ ['pay',/(دائن|ذمم دائنه|ذمم تجاريه دائنه|مستحق|مصروفات مستحقه|مصاريف مستحقه|مخصص|payable|accrued|accruals|provision|due to|مقدم من عملاء|دفعات مقدمه|deferred revenue|unearned)/],
+ ['tinv',/(متاجره|بغرض المتاجره|للمتاجره|trading|fair value through profit|fvtpl|اوراق ماليه|اسهم محتفظ)/],
+ ['cash',/(نقد|النقد|بنك|بنوك|صندوق|حسابات جاريه|ودائع|وديعه|cash|bank|deposit)/],
+ ['rec',/(مدين|ذمم مدينه|ذمم تجاريه|اوراق قبض|receivable|debtors|accounts receivable|due from|مستحق من)/],
+ ['inv',/(مخزون|بضاعه|بضاعة|inventor|stock|merchandise)/]
+];
+function classify(lbl){
+  var a=norm(lbl), b=norm(rev(lbl));
+  if(TOTAL.test(a)||TOTAL.test(b))return 'skip';
+  for(var i=0;i<RULES.length;i++){if(RULES[i][1].test(a)||RULES[i][1].test(b))return RULES[i][0]}
+  return 'skip';
+}
+function lineFrom(label,nums){
+  label=(label||'').replace(/\s+/g,' ').trim();
+  if(label.length<2||!nums.length)return;
+  if(!/[A-Za-z\u0600-\u06FF]/.test(label))return;
+  var cand=nums.filter(function(n){return !(Number.isInteger(n)&&Math.abs(n)<100&&nums.length>1)});
+  if(!cand.length)cand=nums;
+  var amt=cand[0];
+  if(classify(label)=='skip'&&classify(rev(label))!='skip')label=rev(label);
+  items.push({label:label,amt:amt,cat:classify(label)});
+}
+function fromRows(rows){
+  rows.forEach(function(r){
+    var lbl='',nums=[];
+    r.forEach(function(c){
+      if(c===null||c===undefined||c==='')return;
+      if(typeof c==='number'){nums.push(c);return}
+      var n=pnum(c); if(n!==null){nums.push(n)} else if(!lbl||String(c).length>lbl.length&&/[A-Za-z\u0600-\u06FF]/.test(c)){ if(/[A-Za-z\u0600-\u06FF]/.test(c)) lbl=String(c)}
+    });
+    lineFrom(lbl,nums);
+  });
+}
+function fromText(txt){
+  txt.split(/\n+/).forEach(function(line){
+    var t=ad(line); var m=t.match(/\(?-?\d[\d,]*(\.\d+)?\)?/g)||[];
+    var nums=m.map(pnum).filter(function(x){return x!==null});
+    var lbl=t.replace(/\(?-?\d[\d,]*(\.\d+)?\)?/g,' ');
+    lineFrom(lbl,nums);
+  });
+}
+function loadScript(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('تعذر تحميل مكتبة القراءة. تأكد من الاتصال بالإنترنت.'))};document.head.appendChild(s)})}
+function st(t,bad){var e=document.getElementById('ustat');e.textContent=t;e.style.color=bad?'#dc2626':''}
+document.getElementById('file').addEventListener('change',async function(ev){
+  var f=ev.target.files[0]; if(!f)return; items=[]; document.getElementById('utbl').style.display='none';
+  var n=f.name.toLowerCase(); st('جاري قراءة الملف...');
+  try{
+    if(/\.(xlsx|xls|csv)$/.test(n)){
+      await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      var buf=await f.arrayBuffer(); var wb=XLSX.read(buf,{type:'array'});
+      wb.SheetNames.forEach(function(sn){fromRows(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''}))});
+    }else if(/\.pdf$/.test(n)){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; var any=false;
+      for(var p=1;p<=pdf.numPages;p++){
+        var pg=await pdf.getPage(p), tc=await pg.getTextContent(), rows={};
+        tc.items.forEach(function(it){ if(!it.str)return; if(it.str.trim())any=true; var y=Math.round(it.transform[5]/4); (rows[y]=rows[y]||[]).push({x:it.transform[4],s:it.str})});
+        Object.keys(rows).sort(function(a,b){return b-a}).forEach(function(y){
+          var r=rows[y].sort(function(a,b){return a.x-b.x}).map(function(o){return o.s}),lb=[],nm=[];
+          r.forEach(function(c){var q=pnum(c);if(q!==null)nm.push(q);else lb.push(c)});
+          var lt=lb.join('').normalize('NFKC');
+          if(/[\u0600-\u06FF]/.test(lt))lt=lb.slice().reverse().join('').normalize('NFKC');
+          lineFrom(lt,nm);
+        });
+      }
+      if(!any){st('ملف PDF بدون نص (ممسوح ضوئيا). ارفعه كصورة أو بصيغة Excel.',true);return}
+    }else if(/\.(png|jpg|jpeg|webp)$/.test(n)){
+      st('جاري قراءة الصورة (قد تأخذ دقيقة)...');
+      await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      var res=await Tesseract.recognize(f,'ara+eng'); fromText(res.data.text);
+    }else{st('صيغة غير مدعومة. استخدم Excel أو CSV أو PDF أو صورة.',true);return}
+  }catch(e){st('تعذرت القراءة: '+(e.message||e),true);return}
+  if(!items.length){st('ما لقيت بنودا بأرقام في الملف. جرّب ملفا أوضح أو أدخل الأرقام يدويا بالأسفل.',true);return}
+  st('تمت قراءة '+items.length+' بندا من الملف.'); render();
+});
+function render(){
+  var h='';
+  items.forEach(function(it,i){
+    var o=CATS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]==it.cat?' selected':'')+'>'+c[1]+'</option>'}).join('');
+    h+='<div class="row" style="align-items:center;flex-wrap:wrap"><span style="flex:1 1 55%">'+esc(it.label)+'</span><b>'+f(it.amt)+'</b><select style="flex:1 1 100%" onchange="items['+i+'].cat=this.value;apply()">'+o+'</select></div>';
+  });
+  document.getElementById('ulist').innerHTML=h; document.getElementById('utbl').style.display='block'; apply();
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function apply(){
+  var sum={cash:0,rec:0,inv:0,tinv:0,oth:0,pay:0,loan:0,eos:0,dedo:0};
+  items.forEach(function(it){if(it.cat!='skip')sum[it.cat]+=Math.abs(it.amt)});
+  Object.keys(sum).forEach(function(k){document.getElementById(k).value=sum[k]?sum[k]:''});
+  document.getElementById('usum').innerHTML='تم تعبئة الحقول بالأسفل من الملف وحُسبت الزكاة. التصنيف التلقائي تقديري، راجع البنود. الأصول الثابتة والمدفوعات المقدمة وحقوق الملكية لا تدخل في الوعاء.';
+  calc1(true);
+}
 </script>
 </body>
 </html>
