@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة زكاة الشركات في الكويت | الزكاة الشرعية وقانون 46/2006</title>
+<meta name="description" content="حاسبة زكاة الشركات مجانية: الوعاء الزكوي بطريقة صافي الموجودات الزكوية (2.5%) ونسبة 1% من صافي الربح وفق قانون الزكاة الكويتي رقم 46 لسنة 2006.">
+<meta name="theme-color" content="#0ea5e9">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f9ff;--surface:#fff;--ink:#0c2942;--muted:#5b7285;--primary:#0ea5e9;--dark:#0369a1;--accent:#f97316;--border:#dbeafe;--ok:#16a34a;--bad:#dc2626;--shadow:0 4px 18px rgba(14,165,233,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:linear-gradient(135deg,#0ea5e9,#1e3a8a);color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.6rem;font-weight:900}
+header p{margin:0;opacity:.92;font-size:.98rem}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:1.15rem;color:var(--dark)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;padding:12px 8px;border:2px solid var(--border);background:#fff;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;color:var(--dark)}
+.tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+label{display:block;font-weight:500;margin:12px 0 4px}
+.hint{font-size:.85rem;color:var(--muted);margin:2px 0 0}
+input,select{width:100%;padding:11px;border:1.5px solid var(--border);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.sub{margin:16px 0 0;font-weight:700;color:var(--accent);border-bottom:2px solid #ffedd5;padding-bottom:4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button.act{flex:1;min-width:130px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:700;color:#fff;background:var(--dark);cursor:pointer}
+button.act.o{background:var(--accent)}button.act.g{background:#25d366}button.act.x{background:#64748b}
+.res{display:none}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)}
+.row b{white-space:nowrap}
+.big{background:linear-gradient(135deg,#e0f2fe,#ffedd5);border-radius:14px;padding:16px;text-align:center;margin-top:12px}
+.big .n{font-size:2rem;font-weight:900;color:var(--dark)}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:10px}
+.warn{background:#fee2e2;border-color:#fecaca}
+.ok{background:#dcfce7;border-color:#bbf7d0}
+ul{padding-inline-start:20px;margin:6px 0}
+footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;color:var(--muted);font-size:.88rem}
+.dev{background:#0c2942;color:#fff;border-radius:16px;padding:16px;margin:14px 0}
+.dev a{color:#fdba74;text-decoration:none}
+.wa{position:fixed;bottom:16px;left:16px;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media print{header p,.tabs,.btns,.wa,form,.how,.dev{display:none}.res{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+<h1>حاسبة زكاة الشركات</h1>
+<p>الزكاة الشرعية على الوعاء الزكوي، ونسبة 1% من صافي الربح وفق القانون الكويتي</p>
+</header>
+<main>
+<div class="card">
+<div class="tabs">
+<button class="tab on" id="t1" type="button" onclick="mode(1)">الزكاة الشرعية (2.5%)</button>
+<button class="tab" id="t2" type="button" onclick="mode(2)">قانون الكويت 46/2006 (1%)</button>
+</div>
+</div>
+
+<form id="f1" class="card" onsubmit="return false">
+<h2>الزكاة الشرعية على الشركة</h2>
+<p class="hint">طريقة صافي الموجودات الزكوية: الأصول الزكوية ناقص الالتزامات قصيرة الأجل. أدخل أرقام الميزانية بالدينار الكويتي.</p>
+<div class="sub">الأصول الزكوية</div>
+<div class="grid">
+<div><label for="cash">النقد والأرصدة البنكية</label><input id="cash" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="rec">الذمم المدينة المرجو تحصيلها</label><input id="rec" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="inv">المخزون المعد للبيع (بالقيمة السوقية)</label><input id="inv" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="tinv">الاستثمارات بغرض المتاجرة (بالقيمة السوقية)</label><input id="tinv" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="oth">أصول زكوية أخرى</label><input id="oth" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<div class="sub">الالتزامات القابلة للخصم</div>
+<div class="grid">
+<div><label for="pay">الدائنون والمصروفات المستحقة</label><input id="pay" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="loan">قروض تستحق خلال السنة</label><input id="loan" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="eos">مخصص مكافأة نهاية الخدمة المستحق</label><input id="eos" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="dedo">التزامات حالّة أخرى</label><input id="dedo" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<div class="sub">النصاب والسنة</div>
+<div class="grid">
+<div><label for="gold">سعر جرام الذهب عيار 24 (د.ك)</label><input id="gold" type="number" inputmode="decimal" min="0" step="any"><p class="hint">أدخل سعر اليوم. النصاب = 85 جرام ذهب.</p></div>
+<div><label for="yr">نوع السنة المالية</label><select id="yr"><option value="h">هجرية (2.5%)</option><option value="s">ميلادية (2.5777% = 2.5% × 365 ÷ 354)</option></select></div>
+</div>
+<div class="btns"><button class="act" type="button" onclick="calc1()">احسب الزكاة</button><button class="act x" type="button" onclick="resetAll()">مسح</button></div>
+</form>
+
+<form id="f2" class="card" style="display:none" onsubmit="return false">
+<h2>حصة بيت الزكاة وفق قانون 46/2006</h2>
+<p class="hint">تُحصَّل 1% سنويا من صافي أرباح الشركات الكويتية المساهمة العامة والمقفلة. الأرباح تُحسب قبل مكافأة مجلس الإدارة والمساهمة في مؤسسة الكويت للتقدم العلمي والتبرعات والزكاة وضريبة دعم العمالة الوطنية.</p>
+<label for="np">صافي ربح السنة قبل البنود أعلاه (د.ك)</label>
+<input id="np" type="number" inputmode="decimal" step="any">
+<label for="adj">تعديلات (اختياري): أرباح معفاة أو خسائر مرحّلة تخصم (د.ك)</label>
+<input id="adj" type="number" inputmode="decimal" min="0" step="any">
+<p class="hint">اتركه فارغا إن لم يكن لديك تعديل. تأكد من المعاملة المحاسبية من مدقق حساباتك.</p>
+<div class="btns"><button class="act" type="button" onclick="calc2()">احسب الحصة</button><button class="act x" type="button" onclick="resetAll()">مسح</button></div>
+</form>
+
+<div id="res" class="card res" aria-live="polite">
+<h2>النتيجة</h2>
+<div id="rows"></div>
+<div class="big"><div>المبلغ المستحق</div><div class="n" id="due">0.000 د.ك</div></div>
+<div id="msg"></div>
+<div class="btns">
+<button class="act o" type="button" onclick="window.print()">🖨️ طباعة</button>
+<button class="act g" type="button" onclick="share()">مشاركة واتساب</button>
+</div>
+</div>
+
+<div class="card how">
+<h2>كيف تعمل الحاسبة</h2>
+<ul>
+<li><b>الزكاة الشرعية:</b> الوعاء = (النقد + الذمم الجيدة + المخزون + استثمارات المتاجرة + أصول زكوية أخرى) ناقص الالتزامات الحالّة. إن بلغ الوعاء النصاب (قيمة 85 جرام ذهب) تجب الزكاة بنسبة 2.5% سنة هجرية، و2.5777% سنة ميلادية.</li>
+<li><b>الأصول الثابتة</b> (مبان، معدات، أثاث) والأصول المعدة للاستخدام لا تدخل في الوعاء.</li>
+<li><b>قانون 46/2006:</b> يوجب على الشركات المساهمة العامة والمقفلة الكويتية 1% من صافي الربح السنوي، وللشركة أن تحدد القدر الذي يمثل زكاة عن أموالها عند تقديم إقرارها.</li>
+<li>هذه الحاسبة تقديرية وتعتمد على ما تدخله. للشركات الكبيرة أو الحالات الخاصة راجع مدقق الحسابات أو بيت الزكاة الكويتي.</li>
+</ul>
+</div>
+</main>
+<footer>
+<div class="dev">
+<b>من تصميم وإعداد احمد عبدالكريم</b><br>
+✉️ <a href="mailto:mr.ahmed22296@gmail.com">mr.ahmed22296@gmail.com</a><br>
+📱 <a href="tel:60085043">60085043</a> / <a href="tel:01201487209">01201487209</a>
+</div>
+<p>🔒 الحسابات تتم داخل متصفحك ولا تُرسل بياناتك لأي خادم. أداة مجانية مستقلة وغير تابعة لأي جهة حكومية.</p>
+</footer>
+<a class="wa" href="https://wa.me/96560085043" aria-label="WhatsApp" title="واتساب">💬</a>
+<script>
+var M=1,last='';
+function v(id){var x=parseFloat(document.getElementById(id).value);return isNaN(x)?0:Math.max(x,0)}
+function f(n){return n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' د.ك'}
+function mode(m){M=m;document.getElementById('t1').className='tab'+(m==1?' on':'');document.getElementById('t2').className='tab'+(m==2?' on':'');document.getElementById('f1').style.display=m==1?'':'none';document.getElementById('f2').style.display=m==2?'':'none';document.getElementById('res').style.display='none'}
+function show(rows,due,msg,cls,text){
+  var h='';rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'});
+  document.getElementById('rows').innerHTML=h;
+  document.getElementById('due').textContent=f(due);
+  document.getElementById('msg').innerHTML='<div class="note '+cls+'">'+msg+'</div>';
+  last=text+'\nالمبلغ المستحق: '+f(due);
+  var r=document.getElementById('res');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
+}
+function calc1(){
+  var A=v('cash')+v('rec')+v('inv')+v('tinv')+v('oth');
+  var L=v('pay')+v('loan')+v('eos')+v('dedo');
+  var base=A-L, g=v('gold'), nisab=g*85, rate=document.getElementById('yr').value=='s'?0.025*365/354:0.025;
+  var rows=[['إجمالي الأصول الزكوية',f(A)],['إجمالي الالتزامات الحالّة',f(L)],['الوعاء الزكوي',f(base)]];
+  if(g>0)rows.push(['النصاب (85 جرام ذهب)',f(nisab)]);
+  rows.push(['نسبة الزكاة',(rate*100).toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'%']);
+  if(A<=0){show(rows,0,'أدخل أرقام الأصول الزكوية أولا.','warn','');return}
+  if(base<=0){show(rows,0,'الوعاء الزكوي صفر أو سالب، فلا زكاة هذا العام.','warn','زكاة الشركة: الوعاء '+f(base));return}
+  if(g<=0){var d0=base*rate;show(rows,d0,'لم تُدخل سعر الذهب، فلم يُتحقق من النصاب. أدخل السعر للتأكد أن الوعاء بلغ النصاب.','warn','زكاة الشركة (الوعاء '+f(base)+')');return}
+  if(base<nisab){show(rows,0,'الوعاء لم يبلغ النصاب، فلا زكاة واجبة.','warn','زكاة الشركة: الوعاء '+f(base)+' لم يبلغ النصاب');return}
+  var d=base*rate;show(rows,d,'بلغ الوعاء النصاب. الزكاة = الوعاء × النسبة.','ok','زكاة الشركة (الوعاء '+f(base)+')');
+}
+function calc2(){
+  var p=v('np'),a=v('adj'),b=Math.max(p-a,0),d=b*0.01;
+  var rows=[['صافي الربح',f(p)],['التعديلات',f(a)],['الوعاء (الربح الخاضع)',f(b)],['النسبة','1%']];
+  if(p<=0){show(rows,0,'أدخل صافي الربح. لا حصة على الخسارة.','warn','');return}
+  show(rows,d,'حصة 1% من صافي الربح وفق قانون 46/2006 للشركات الكويتية المساهمة العامة والمقفلة.','ok','حصة بيت الزكاة (قانون 46/2006): الربح الخاضع '+f(b));
+}
+function resetAll(){document.querySelectorAll('input').forEach(function(i){i.value=''});document.getElementById('res').style.display='none'}
+function share(){if(last)window.open('https://wa.me/?text='+encodeURIComponent(last+'\n'+location.href.split('#')[0]),'_blank')}
+</script>
+</body>
+</html>
