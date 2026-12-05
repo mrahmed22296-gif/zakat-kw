@@ -102,10 +102,8 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 90px;text-align:center;col
 <h2>حصة بيت الزكاة وفق قانون 46/2006</h2>
 <p class="hint">تُحصَّل 1% سنويا من صافي أرباح الشركات الكويتية المساهمة العامة والمقفلة. الأرباح تُحسب قبل مكافأة مجلس الإدارة والمساهمة في مؤسسة الكويت للتقدم العلمي والتبرعات والزكاة وضريبة دعم العمالة الوطنية.</p>
 <label for="np">صافي ربح السنة قبل البنود أعلاه (د.ك)</label>
-<input id="np" type="number" inputmode="decimal" step="any">
-<label for="adj">تعديلات (اختياري): أرباح معفاة أو خسائر مرحّلة تخصم (د.ك)</label>
-<input id="adj" type="number" inputmode="decimal" min="0" step="any">
-<p class="hint">اتركه فارغا إن لم يكن لديك تعديل. تأكد من المعاملة المحاسبية من مدقق حساباتك.</p>
+<input id="np" type="number" step="any" placeholder="مثال: 100000 أو -5000 للخسارة">
+<p class="hint">الخسائر المرحّلة من سنوات سابقة لا تُخصم ولا تُرحَّل. الحصة تُحسب على ربح السنة الحالية فقط. تقديم الإقرار الزكوي إلزامي حتى في سنة الخسارة.</p>
 <div class="btns"><button class="act" type="button" onclick="calc2()">احسب الحصة</button><button class="act x" type="button" onclick="resetAll()">مسح</button></div>
 </form>
 
@@ -202,10 +200,12 @@ function calc1(quiet){QUIET=quiet===true;
   var d=base*rate;show(rows,d,'بلغ الوعاء النصاب. الزكاة = الوعاء × النسبة.','ok','زكاة الشركة (الوعاء '+f(base)+')');
 }
 function calc2(){
-  var p=v('np'),a=v('adj'),b=Math.max(p-a,0),d=b*0.01;
-  var rows=[['صافي الربح',f(p)],['التعديلات',f(a)],['الوعاء (الربح الخاضع)',f(b)],['النسبة','1%']];
-  if(p<=0){show(rows,0,'أدخل صافي الربح. لا حصة على الخسارة.','warn','');return}
-  show(rows,d,'حصة 1% من صافي الربح وفق قانون 46/2006 للشركات الكويتية المساهمة العامة والمقفلة.','ok','حصة بيت الزكاة (قانون 46/2006): الربح الخاضع '+f(b));
+  var p=v('np'),raw=parseFloat(document.getElementById('np').value),d=p*0.01;
+  var DECL=' تذكير: الإقرار الزكوي لوزارة المالية يجب تقديمه في كل الأحوال، ومنها سنة الخسارة، ولا تُرحَّل الخسائر لسنوات لاحقة.';
+  var rows=[['صافي ربح السنة',f(isNaN(raw)?0:raw)],['النسبة','1%']];
+  if(isNaN(raw)){show(rows,0,'أدخل صافي ربح السنة (أو الخسارة بإشارة سالب).','warn','');return}
+  if(raw<=0){show(rows,0,'لا حصة مستحقة هذه السنة لأن النتيجة خسارة أو صفر، لكن الإقرار الزكوي مطلوب.'+DECL,'warn','حصة بيت الزكاة (قانون 46/2006): لا حصة مستحقة، الإقرار مطلوب');return}
+  show(rows,d,'حصة 1% من صافي ربح هذه السنة وفق قانون 46/2006 للشركات الكويتية المساهمة العامة والمقفلة. لا تُخصم خسائر السنوات السابقة.'+DECL,'ok','حصة بيت الزكاة (قانون 46/2006): ربح السنة '+f(p));
 }
 function resetAll(){document.querySelectorAll('input').forEach(function(i){i.value=''});document.getElementById('res').style.display='none'}
 function share(){if(last)window.open('https://wa.me/?text='+encodeURIComponent(last+'\n'+location.href.split('#')[0]),'_blank')}
